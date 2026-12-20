@@ -10,12 +10,6 @@ Mô hình bãi đỗ xe thông minh dùng ESP32 trên Wokwi, mười cảm biế
 - **Dashboard:** HTML, CSS, JavaScript thuần; Canvas 2D dùng để vẽ cảnh bãi đỗ 3D dạng phối cảnh. FastAPI phục vụ cả trang và API.
 - **Kiểm thử:** pytest, Node.js built-in test runner và PlatformIO.
 
-## Ảnh Dashboard
-
-**Ảnh 3D:** `[CẦN ẢNH CHỤP THẬT CỦA DASHBOARD HIỆN TẠI]`<br>
-**Ảnh 2D:** `[CẦN ẢNH CHỤP THẬT CỦA DASHBOARD HIỆN TẠI]`
-
-Workspace có một preview 3 ô cũ và ảnh 6 ô từ phiên local simulator trước đây. Chúng không được dùng làm bằng chứng cho luồng Wokwi hiện tại. Cần chụp ảnh mới từ bản đang chạy trước khi thêm ảnh vào README.
 
 ## Chức năng chính
 
