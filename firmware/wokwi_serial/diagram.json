@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "author": "Smart Parking IoT V3",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -390,
+      "left": -270,
+      "attrs": {
+        "text": "SMART PARKING V3 · COMMAND DEMO"
+      }
+    },
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": -25,
+      "left": -70,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -25,
+      "left": 120,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "entryServoTitle",
+      "top": 305,
+      "left": -220,
+      "attrs": {
+        "text": "IN BARRIER | 0 CLOSED / 90 OPEN"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servoIn",
+      "top": 330,
+      "left": -220,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-text",
+      "id": "exitServoTitle",
+      "top": 305,
+      "left": 210,
+      "attrs": {
+        "text": "OUT BARRIER | 0 CLOSED / 90 OPEN"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servoOut",
+      "top": 330,
+      "left": 210,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "servoIn:PWM",
+      "esp:D25",
+      "orange",
+      []
+    ],
+    [
+      "servoIn:V+",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "servoIn:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servoOut:PWM",
+      "esp:D26",
+      "orange",
+      []
+    ],
+    [
+      "servoOut:V+",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "servoOut:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:D21",
+      "blue",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:D22",
+      "purple",
+      []
+    ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  }
+}

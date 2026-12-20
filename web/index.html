@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Smart Parking · IoT 3D Simulation</title>
+<link rel="stylesheet" href="/web/styles.css">
+</head><body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></div><div><strong>SMART<span>PARK</span></strong><small>IoT Simulation Lab · IT4735</small></div></div>
+    <div class="top-right"><a class="chip" href="/overview">Tổng quan 2D</a><span class="chip simu-chip"><span class="pulse"></span> DIGITAL TWIN · 3D</span><span class="chip" id="transportStatus">Đang kết nối...</span><span class="small-clock" id="clock"></span></div>
+  </header>
+  <main class="layout">
+    <section class="workspace">
+      <div class="workspace-top"><div><div class="eyebrow">OPERATIONS CENTER / LIVE 3D</div><h1>Bãi đỗ xe mini thông minh</h1><p>Hệ thống mô phỏng · Các vị trí đỗ theo cấu hình · 2 barie · cảm biến IR mô phỏng</p></div><div class="workspace-tags"><span class="tag">ESP32 SIM</span><span class="tag">PUB / SUB</span><span class="tag">DATABASE</span></div></div>
+<section class="data-panel" id="demoConsole" hidden>
+<h2>Console demo ESP32</h2><p id="demoState" aria-live="polite"></p>
+<form id="demoForm"><label>Lệnh <input id="demoText" list="demoCommands" maxlength="40" required placeholder="DEMO STATUS"></label>
+<datalist id="demoCommands"><option value="DEMO STATUS"></option><option value="DEMO P2 ON"></option><option value="DEMO P2 OFF"></option><option value="DEMO ENTRY"></option><option value="DEMO EXIT P2"></option><option value="DEMO RESET"></option></datalist>
+<button type="submit">Gửi lệnh</button></form><output id="demoReply"></output></section>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label"><span class="dot teal"></span> TỔNG SỨC CHỨA</div><div class="metric-val" id="metricCapacity">— <small>ô</small></div><div class="metric-note">Đợi cấu hình thiết bị</div></div>
+        <div class="metric"><div class="metric-label"><span class="dot cyan"></span> ĐANG ĐỖ</div><div class="metric-val" id="metricOccupied">0 <small>xe</small></div><div class="metric-note">Đo bằng cảm biến ô</div></div>
+        <div class="metric"><div class="metric-label"><span class="dot purple"></span> GIỮ CHỖ TẠM</div><div class="metric-val" id="metricReserved">0 <small>xe</small></div><div class="metric-note">Đã nhận, chưa đỗ</div></div>
+        <div class="metric"><div class="metric-label"><span class="dot green"></span> CÓ THỂ NHẬN</div><div class="metric-val" id="metricAvailable">3 <small>xe</small></div><div class="metric-note" id="capacityText">Sẵn sàng tiếp nhận</div></div>
+      </div>
+      <section class="viewport-panel">
+        <div class="panel-heading"><div><span class="eyebrow">VIRTUAL PARKING ENVIRONMENT</span><h2>Mô hình bãi đỗ 3D</h2></div><div class="view-status"><span class="led"></span> LIVE SIMULATION</div></div>
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="scene" aria-label="Mô hình ba chiều bãi đỗ xe"></canvas>
+          <div class="overlay-top"><span class="overlay-badge">SCENE 01 / MINI PARKING</span><span class="overlay-badge">Kéo: xoay góc nhìn · Cuộn: phóng to</span></div>
+          <div class="scene-legend"><span><i class="legend-dot free"></i> Trống</span><span><i class="legend-dot busy"></i> Có xe</span><span><i class="legend-dot error"></i> Sensor lỗi</span></div>
+          <div class="camera-controls"><button type="button" id="cameraReset" title="Đặt lại góc nhìn">↺ <span>Góc mặc định</span></button><button type="button" id="zoomIn" title="Phóng to">+</button><button type="button" id="zoomOut" title="Thu nhỏ">−</button></div>
+          <div class="canvas-footer"><div id="sceneHint">Chọn một ô đỗ trong mô hình hoặc sử dụng bảng điều khiển bên phải.</div><div class="fps-tag">REAL-TIME 3D</div></div>
+        </div>
+      </section>
+      <div class="lower-grid">
+        <section class="data-panel"><div class="panel-heading mini"><div><span class="eyebrow">SENSOR INPUT / ESP32</span><h2>Trạng thái cảm biến</h2></div><span class="tag">GPIO mô phỏng</span></div><div class="sensor-grid" id="sensorGrid"></div></section>
+        <section class="data-panel"><div class="panel-heading mini"><div><span class="eyebrow">GATE CONTROLLER</span><h2>Barie và lưu lượng</h2></div></div><div class="gates"><div class="gate"><div class="gate-symbol">↧</div><div><small>CỔNG VÀO</small><strong id="entryStatus">ĐÓNG</strong></div><span id="entryVehicle">—</span></div><div class="gate"><div class="gate-symbol out">↥</div><div><small>CỔNG RA</small><strong id="exitStatus">ĐÓNG</strong></div><span id="exitVehicle">—</span></div></div><div class="flow-stats"><span>Đã vào <b id="enteredCount">0</b></span><span>Đã ra <b id="exitedCount">0</b></span><span>Từ chối <b id="deniedCount">0</b></span></div></section>
+      </div>
+      <section class="data-panel wokwi-sync-panel" id="wokwiSyncPanel" hidden aria-label="Đối chiếu cảm biến Wokwi với firmware">
+        <div class="panel-heading mini"><div><span class="eyebrow">WOKWI / GPIO CONTRACT</span><h2>Đồng bộ switch ↔ ESP32 ↔ Dashboard</h2></div><span class="tag sync-warn" id="wokwiSyncStatus">ĐANG KIỂM TRA</span></div>
+        <p class="sync-meta" id="wokwiSyncMeta">Chờ PONG cùng phiên</p>
+        <p class="sync-meta" id="wokwiOledStatus">OLED: chưa có chẩn đoán</p>
+        <div class="sync-grid" id="wokwiSyncRows"></div>
+        <p class="micro-note">RAW = GPIO trực tiếp · SW = sau debounce · FW = trạng thái đã được ESP32 chấp nhận. Chỉ coi KHỚP khi phiên và sequence cùng mới; PONG không thay thế telemetry.</p>
+      </section>
+      <div class="lower-grid bottom-grid"><section class="data-panel"><div class="panel-heading mini"><div><span class="eyebrow">EVENT HISTORIAN / SQLITE</span><h2>Nhật ký hoạt động</h2></div><button class="tiny-btn" id="refreshEvents">Làm mới</button></div><div id="eventLog" class="event-log"><div class="empty">Chưa có sự kiện</div></div></section>
+        <section class="data-panel"><div class="panel-heading mini"><div><span class="eyebrow">MESSAGE INSPECTOR</span><h2>Luồng topic IoT</h2></div><span class="tag" id="busTag">—</span></div>
+          <div id="inspectorTools" hidden>
+            <span role="group" aria-label="Chế độ hiển thị"><button class="tiny-btn" id="compactView" aria-pressed="true">Compact</button> <button class="tiny-btn" id="rawView" aria-pressed="false">Raw JSON</button></span>
+            <label>Topic <select id="logFilter"><option value="ALL">Tất cả</option><option>COMMAND</option><option>ACK</option><option>TELEMETRY</option><option>STATUS</option></select></label>
+            <p id="heartbeatSummary" class="micro-note"></p>
+          </div>
+          <div id="messageLog" class="message-log"><div class="empty">Chưa có gói dữ liệu</div></div>
+        </section></div>
+      <section class="data-panel analytics-panel"><div class="panel-heading mini"><div><span class="eyebrow">DATA ANALYTICS / SQLITE</span><h2>Biểu đồ lượng xe theo dữ liệu telemetry</h2></div><div class="chart-legend"><span><i class="dot cyan"></i> Đang đỗ</span><span><i class="dot purple"></i> Giữ chỗ</span></div></div><div class="chart-frame"><canvas id="historyChart" aria-label="Biểu đồ số xe đỗ và giữ chỗ theo bản ghi telemetry"></canvas></div><p class="micro-note">Mỗi điểm là một snapshot đã publish và lưu trong SQLite; không xem dữ liệu cũ là thời gian thực khi thiết bị offline.</p></section>
+    </section>
+    <aside class="control-panel">
+      <div class="panel-heading side-heading"><div><span class="eyebrow">COMMAND CENTER</span><h2>Bảng điều khiển</h2></div><span class="control-indicator"></span></div>
+      <div class="connection-card"><div class="connection-line"><span>DEVICE</span><strong>ESP32-SIM-01</strong></div><div class="connection-line"><span>DEVICE → SERVER</span><strong id="deviceConnection">—</strong></div><div class="connection-line"><span>MQTT TRANSPORT</span><strong id="mqttConnection">—</strong></div><div class="connection-line"><span>DATA QUALITY</span><strong id="dataQuality">—</strong></div></div>
+      <p id="serialGuide" class="serial-guide" role="status" aria-live="polite" hidden></p>
+      <div class="control-section"><div class="section-number">01 <span>QUY TRÌNH XE VÀO</span></div><div class="action-stack"><button id="arrive" class="action primary"><span class="action-ico">🚘</span><span><b>Xe đến cổng vào</b><small>IN_A → kiểm tra chỗ → giữ chỗ</small></span><span class="chev">›</span></button><button id="crossEntry" class="action secondary"><span class="action-ico">↘</span><span><b>Xe qua barie vào</b><small>IN_B = 1 · giữ barie mở</small></span><span class="chev">›</span></button><button id="clearEntry" class="action secondary"><span class="action-ico">✓</span><span><b>Xe qua hết cổng</b><small>IN_B = 0 → đóng barie</small></span><span class="chev">›</span></button></div></div>
+      <div class="control-section"><div class="section-number">02 <span>ĐỖ / RỜI CHỖ</span></div><div id="slotControls" class="slot-controls"></div><p class="section-note">Chỉ xe đã qua cổng mới được đỗ; mỗi ô chứa tối đa một xe.</p></div>
+      <div class="control-section"><div class="section-number">03 <span>QUY TRÌNH XE RA</span></div><div class="action-stack"><button id="crossExit" class="action secondary"><span class="action-ico">↗</span><span><b>Xe qua barie ra</b><small>OUT_B = 1 · chưa đóng cổng</small></span><span class="chev">›</span></button><button id="clearExit" class="action secondary"><span class="action-ico">✓</span><span><b>Xe rời khỏi cổng</b><small>OUT_B = 0 → đóng barie</small></span><span class="chev">›</span></button></div></div>
+      <div class="control-section"><div class="section-number">04 <span>KỊCH BẢN DEMO</span></div><div class="scenario-buttons"><button data-scenario="entry" class="scenario">▶ Xe vào & đỗ</button><button data-scenario="exit" class="scenario">▶ Xe rời bãi</button><button data-scenario="full" class="scenario">▶ Lấp đầy bãi</button><button data-scenario="recovery" class="scenario">▶ Mất / nối mạng</button></div></div>
+      <div class="control-section"><div class="section-number">05 <span>FAULT INJECTION</span></div><div class="fault-row"><select id="faultSensor" aria-label="Chọn cảm biến"><option value="">Chờ dữ liệu thiết bị</option></select><button id="faultToggle" class="small-btn">Gây lỗi</button></div><div class="fault-row"><button id="networkToggle" class="action ghost">Ngắt đường truyền thiết bị</button><button id="reset" class="reset-btn" title="Reset trạng thái mô phỏng">↺ Reset</button></div></div>
+      <div class="side-foot"><span class="shield">◇</span><span>Các lệnh được kiểm tra tại controller. Dashboard không tự quyết định mở barie.</span></div>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><span>SMART PARKING LOT · DIGITAL TWIN</span><span>Demo học phần IoT · Không chứng minh vận hành phần cứng thực</span></footer>
+</div>
+<script type="module" src="/web/app.js"></script>
+</body></html>

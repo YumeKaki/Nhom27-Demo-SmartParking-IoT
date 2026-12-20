@@ -1,0 +1,2 @@
+-r requirements-mqtt.txt
+pyserial>=3.5,<4

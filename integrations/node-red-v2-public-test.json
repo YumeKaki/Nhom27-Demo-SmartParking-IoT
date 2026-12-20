@@ -1,0 +1,158 @@
+[
+  {
+    "id": "ptspmon",
+    "type": "tab",
+    "label": "Smart Parking · MQTT V2 · Public Test",
+    "info": "Optional read-only MQTT V2 observer. Public broker: demo data only; anyone can publish/observe."
+  },
+  {
+    "id": "ptsptls",
+    "type": "tls-config",
+    "cert": "",
+    "key": "",
+    "name": "Mosquitto public verified TLS",
+    "verifyservercert": true,
+    "ca": "-----BEGIN CERTIFICATE-----\nMIIEAzCCAuugAwIBAgIUBY1hlCGvdj4NhBXkZ/uLUZNILAwwDQYJKoZIhvcNAQEL\nBQAwgZAxCzAJBgNVBAYTAkdCMRcwFQYDVQQIDA5Vbml0ZWQgS2luZ2RvbTEOMAwG\nA1UEBwwFRGVyYnkxEjAQBgNVBAoMCU1vc3F1aXR0bzELMAkGA1UECwwCQ0ExFjAU\nBgNVBAMMDW1vc3F1aXR0by5vcmcxHzAdBgkqhkiG9w0BCQEWEHJvZ2VyQGF0Y2hv\nby5vcmcwHhcNMjAwNjA5MTEwNjM5WhcNMzAwNjA3MTEwNjM5WjCBkDELMAkGA1UE\nBhMCR0IxFzAVBgNVBAgMDlVuaXRlZCBLaW5nZG9tMQ4wDAYDVQQHDAVEZXJieTES\nMBAGA1UECgwJTW9zcXVpdHRvMQswCQYDVQQLDAJDQTEWMBQGA1UEAwwNbW9zcXVp\ndHRvLm9yZzEfMB0GCSqGSIb3DQEJARYQcm9nZXJAYXRjaG9vLm9yZzCCASIwDQYJ\nKoZIhvcNAQEBBQADggEPADCCAQoCggEBAME0HKmIzfTOwkKLT3THHe+ObdizamPg\nUZmD64Tf3zJdNeYGYn4CEXbyP6fy3tWc8S2boW6dzrH8SdFf9uo320GJA9B7U1FW\nTe3xda/Lm3JFfaHjkWw7jBwcauQZjpGINHapHRlpiCZsquAthOgxW9SgDgYlGzEA\ns06pkEFiMw+qDfLo/sxFKB6vQlFekMeCymjLCbNwPJyqyhFmPWwio/PDMruBTzPH\n3cioBnrJWKXc3OjXdLGFJOfj7pP0j/dr2LH72eSvv3PQQFl90CZPFhrCUcRHSSxo\nE6yjGOdnz7f6PveLIB574kQORwt8ePn0yidrTC1ictikED3nHYhMUOUCAwEAAaNT\nMFEwHQYDVR0OBBYEFPVV6xBUFPiGKDyo5V3+Hbh4N9YSMB8GA1UdIwQYMBaAFPVV\n6xBUFPiGKDyo5V3+Hbh4N9YSMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL\nBQADggEBAGa9kS21N70ThM6/Hj9D7mbVxKLBjVWe2TPsGfbl3rEDfZ+OKRZ2j6AC\n6r7jb4TZO3dzF2p6dgbrlU71Y/4K0TdzIjRj3cQ3KSm41JvUQ0hZ/c04iGDg/xWf\n+pp58nfPAYwuerruPNWmlStWAXf0UTqRtg4hQDWBuUFDJTuWuuBvEXudz74eh/wK\nsMwfu1HFvjy5Z0iMDU8PUDepjVolOCue9ashlS4EB5IECdSR2TItnAIiIwimx839\nLdUdRudafMu5T5Xma182OC0/u/xRlEm+tvKGGmfFcN0piqVl8OrSPBgIlb+1IKJE\nm/XriWr/Cq4h/JfB7NTsezVslgkBaoU=\n-----END CERTIFICATE-----",
+    "servername": "test.mosquitto.org"
+  },
+  {
+    "id": "ptspcloud",
+    "type": "mqtt-broker",
+    "name": "Mosquitto public-test (demo only)",
+    "broker": "test.mosquitto.org",
+    "port": "8883",
+    "tls": "ptsptls",
+    "usetls": true,
+    "clientid": "smartpark-nodered-public-test",
+    "autoConnect": true,
+    "protocolVersion": "4",
+    "cleansession": true,
+    "keepalive": "30"
+  },
+  {
+    "id": "ptsptele",
+    "type": "mqtt in",
+    "z": "ptspmon",
+    "name": "Device telemetry",
+    "topic": "smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/telemetry",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "ptspcloud",
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "ptspparse"
+      ]
+    ]
+  },
+  {
+    "id": "ptspparse",
+    "type": "json",
+    "z": "ptspmon",
+    "name": "Decode JSON",
+    "property": "payload",
+    "action": "obj",
+    "x": 310,
+    "y": 80,
+    "wires": [
+      [
+        "ptspvalidate"
+      ]
+    ]
+  },
+  {
+    "id": "ptspvalidate",
+    "type": "function",
+    "z": "ptspmon",
+    "name": "Validate and deduplicate",
+    "func": "const r=msg.payload, s=r?.snapshot, c=s?.counts;\nconst uuid=x=>typeof x===\"string\"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);\nconst nn=x=>Number.isSafeInteger(x)&&x>=0, keys=[\"IR_P1\",\"IR_P2\",\"IR_P3\",\"IR_P4\",\"IR_P5\",\"IR_P6\",\"IN_A\",\"IN_B\",\"OUT_A\",\"OUT_B\"], slots=[\"P1\",\"P2\",\"P3\",\"P4\",\"P5\",\"P6\"];\nconst exact=(o,ks)=>o&&typeof o===\"object\"&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));\nconst valid=uuid(r?.session)&&uuid(s?.run_id)&&nn(s?.seq)&&s.schema_version===3&&s.layout_id===\"local-six-v1\"&&s.device_id===\"ESP32-SIM-01\"&&s.mode===\"WOKWI_MQTT_DEVICE\"&&typeof s.generated_at===\"string\"&&!Number.isNaN(Date.parse(s.generated_at))&&r.result?.seq===s.seq&&r.result?.run_id===s.run_id&&\n Array.isArray(s.sensor_faults)&&new Set(s.sensor_faults).size===s.sensor_faults.length&&s.sensor_faults.every(x=>keys.includes(x))&&exact(s.slots,slots)&&slots.every(k=>s.slots[k]===null||(typeof s.slots[k]===\"string\"&&/^CAR-[A-Z0-9]+$/.test(s.slots[k])))&&exact(s.sensors,keys)&&keys.slice(0,6).every(k=>[0,1,null].includes(s.sensors[k]))&&keys.slice(6).every(k=>[true,false,null].includes(s.sensors[k]))&&\n [s.entry,s.exit].every(g=>g&&[\"OPEN\",\"CLOSED\"].includes(g.state)&&(g.car===null||typeof g.car===\"string\")&&[true,false].includes(g.A)&&[true,false].includes(g.B))&&Array.isArray(s.pending)&&Array.isArray(s.departed)&&typeof s.network_online===\"boolean\"&&Number.isSafeInteger(s.entered)&&s.entered>=0&&Number.isSafeInteger(s.exited)&&s.exited>=0&&Number.isSafeInteger(s.denied_count)&&s.denied_count>=0&&\n c&&c.capacity===6&&[c.occupied,c.physically_free,c.reserved,c.available,c.admittable].every(nn)&&c.occupied+c.physically_free===6&&c.occupied===slots.filter(k=>s.slots[k]!==null).length&&c.available+c.reserved===c.physically_free;\nif(!valid){node.warn(\"Rejected telemetry schema\");return null;}\nconst prev=context.get(\"last\");\nif(prev){if(r.session!==prev.session){node.warn(\"Rejected changed session; operator must confirm backend owner before reset\");return null;}if(s.run_id!==prev.run){node.warn(\"Rejected changed run_id; telemetry-only flow cannot verify reset command correlation\");return null;}if(s.seq<=prev.seq){node.warn(\"Rejected duplicate or out-of-order sequence\");return null;}}\ncontext.set(\"last\",{session:r.session,run:s.run_id,seq:s.seq});\nconst flags=[...s.sensor_faults,...(c.available===0?[\"FULL\"]:[])];\nmsg.payload={source:\"device MQTT\",session:r.session,run_id:s.run_id,seq:s.seq,counts:c,faults:s.sensor_faults,retained:!!msg.retain};\nreturn [msg,flags.length?{payload:{flags,seq:s.seq,run_id:s.run_id}}:null];",
+    "outputs": 2,
+    "x": 510,
+    "y": 80,
+    "wires": [
+      [
+        "ptspread"
+      ],
+      [
+        "ptspalert"
+      ]
+    ]
+  },
+  {
+    "id": "ptspconn",
+    "type": "status",
+    "z": "ptspmon",
+    "scope": [
+      "ptsptele"
+    ],
+    "name": "Broker connection",
+    "x": 170,
+    "y": 180,
+    "wires": [
+      [
+        "ptspdebug"
+      ]
+    ]
+  },
+  {
+    "id": "ptsperr",
+    "type": "catch",
+    "z": "ptspmon",
+    "scope": [
+      "ptspparse",
+      "ptspvalidate"
+    ],
+    "uncaught": false,
+    "name": "Decode error",
+    "x": 170,
+    "y": 240,
+    "wires": [
+      [
+        "ptspdebug"
+      ]
+    ]
+  },
+  {
+    "id": "ptspread",
+    "type": "debug",
+    "z": "ptspmon",
+    "name": "Device read model",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 790,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "ptspalert",
+    "type": "debug",
+    "z": "ptspmon",
+    "name": "Device warnings",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 790,
+    "y": 110,
+    "wires": []
+  },
+  {
+    "id": "ptspdebug",
+    "type": "debug",
+    "z": "ptspmon",
+    "name": "Transport / parse diagnostics",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 790,
+    "y": 190,
+    "wires": []
+  }
+]

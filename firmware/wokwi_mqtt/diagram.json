@@ -1,0 +1,1074 @@
+{
+  "version": 1,
+  "author": "Smart Parking IoT 3D",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -28,
+      "left": 0,
+      "attrs": {
+        "text": "SMART PARKING | 6 BAY ULTRASONIC LOT"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "parkNorth",
+      "top": 5,
+      "left": 0,
+      "attrs": {
+        "text": "NORTH BAYS | 20 cm = vehicle, 150 cm = clear"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "aisle",
+      "top": 148,
+      "left": 0,
+      "attrs": {
+        "text": "--------> PARKING AISLE / VEHICLE FLOW -------->"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "parkSouth",
+      "top": 185,
+      "left": 0,
+      "attrs": {
+        "text": "SOUTH BAYS"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lanes",
+      "top": 326,
+      "left": 0,
+      "attrs": {
+        "text": "ENTRY LANE                          EXIT LANE"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "entrance",
+      "top": 355,
+      "left": 0,
+      "attrs": {
+        "text": "Approach -> IN_A -> barrier -> IN_B"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "exit",
+      "top": 355,
+      "left": 396,
+      "attrs": {
+        "text": "Approach -> OUT_A -> barrier -> OUT_B"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "electronics",
+      "top": 5,
+      "left": 830,
+      "attrs": {
+        "text": "CONTROL ISLAND | ESP32 / OLED"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "triggerTitle",
+      "top": 260,
+      "left": 830,
+      "attrs": {
+        "text": "TRIGGER BANK | two cascaded 595s"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p1Label",
+      "top": 28,
+      "left": 24,
+      "attrs": {
+        "text": "P1"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p1",
+      "top": 48,
+      "left": 24,
+      "attrs": {
+        "distance": "152"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p1High",
+      "top": 96,
+      "left": 64,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p1Low",
+      "top": 120,
+      "left": 114,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p2Label",
+      "top": 28,
+      "left": 280,
+      "attrs": {
+        "text": "P2"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p2",
+      "top": 48,
+      "left": 280,
+      "attrs": {
+        "distance": "150"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p2High",
+      "top": 96,
+      "left": 320,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p2Low",
+      "top": 120,
+      "left": 370,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p3Label",
+      "top": 28,
+      "left": 536,
+      "attrs": {
+        "text": "P3"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p3",
+      "top": 48,
+      "left": 536,
+      "attrs": {
+        "distance": "20"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p3High",
+      "top": 96,
+      "left": 576,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p3Low",
+      "top": 120,
+      "left": 626,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p4Label",
+      "top": 206,
+      "left": 24,
+      "attrs": {
+        "text": "P4"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p4",
+      "top": 226,
+      "left": 24,
+      "attrs": {
+        "distance": "20"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p4High",
+      "top": 274,
+      "left": 64,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p4Low",
+      "top": 298,
+      "left": 114,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p5Label",
+      "top": 206,
+      "left": 280,
+      "attrs": {
+        "text": "P5"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p5",
+      "top": 226,
+      "left": 280,
+      "attrs": {
+        "distance": "20"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p5High",
+      "top": 274,
+      "left": 320,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p5Low",
+      "top": 298,
+      "left": 370,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "p6Label",
+      "top": 206,
+      "left": 536,
+      "attrs": {
+        "text": "P6"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "p6",
+      "top": 226,
+      "left": 536,
+      "attrs": {
+        "distance": "20"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p6High",
+      "top": 274,
+      "left": 576,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "p6Low",
+      "top": 298,
+      "left": 626,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "inALabel",
+      "top": 384,
+      "left": 2,
+      "attrs": {
+        "text": "IN_A"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "inA",
+      "top": 404,
+      "left": 2,
+      "attrs": {
+        "distance": "22"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "inAHigh",
+      "top": 452,
+      "left": 42,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "inALow",
+      "top": 476,
+      "left": 92,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "inBLabel",
+      "top": 484,
+      "left": 205,
+      "attrs": {
+        "text": "IN_B"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "inB",
+      "top": 504,
+      "left": 205,
+      "attrs": {
+        "distance": "150"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "inBHigh",
+      "top": 552,
+      "left": 245,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "inBLow",
+      "top": 576,
+      "left": 295,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "outALabel",
+      "top": 384,
+      "left": 398,
+      "attrs": {
+        "text": "OUT_A"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "outA",
+      "top": 404,
+      "left": 398,
+      "attrs": {
+        "distance": "150"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "outAHigh",
+      "top": 452,
+      "left": 438,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "outALow",
+      "top": 476,
+      "left": 488,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "outBLabel",
+      "top": 484,
+      "left": 601,
+      "attrs": {
+        "text": "OUT_B"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "outB",
+      "top": 504,
+      "left": 601,
+      "attrs": {
+        "distance": "150"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "outBHigh",
+      "top": 552,
+      "left": 641,
+      "attrs": {
+        "value": "2200"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "outBLow",
+      "top": 576,
+      "left": 691,
+      "attrs": {
+        "value": "3300"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servoIn",
+      "top": 414,
+      "left": 160,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servoOut",
+      "top": 414,
+      "left": 551,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 62,
+      "left": 830,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 70,
+      "left": 1000,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-74hc595",
+      "id": "trigger1",
+      "top": 310,
+      "left": 850,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-74hc595",
+      "id": "trigger2",
+      "top": 310,
+      "left": 1010,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "p1:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p1:ECHO",
+      "p1High:1",
+      "green",
+      []
+    ],
+    [
+      "p1High:2",
+      "p1Low:1",
+      "green",
+      []
+    ],
+    [
+      "p1Low:1",
+      "esp:D13",
+      "green",
+      []
+    ],
+    [
+      "p1Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q0",
+      "p1:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "p2:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p2:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p2:ECHO",
+      "p2High:1",
+      "green",
+      []
+    ],
+    [
+      "p2High:2",
+      "p2Low:1",
+      "green",
+      []
+    ],
+    [
+      "p2Low:1",
+      "esp:D14",
+      "green",
+      []
+    ],
+    [
+      "p2Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q1",
+      "p2:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "p3:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p3:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p3:ECHO",
+      "p3High:1",
+      "green",
+      []
+    ],
+    [
+      "p3High:2",
+      "p3Low:1",
+      "green",
+      []
+    ],
+    [
+      "p3Low:1",
+      "esp:D18",
+      "green",
+      []
+    ],
+    [
+      "p3Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q2",
+      "p3:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "p4:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p4:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p4:ECHO",
+      "p4High:1",
+      "green",
+      []
+    ],
+    [
+      "p4High:2",
+      "p4Low:1",
+      "green",
+      []
+    ],
+    [
+      "p4Low:1",
+      "esp:D19",
+      "green",
+      []
+    ],
+    [
+      "p4Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q3",
+      "p4:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "p5:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p5:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p5:ECHO",
+      "p5High:1",
+      "green",
+      []
+    ],
+    [
+      "p5High:2",
+      "p5Low:1",
+      "green",
+      []
+    ],
+    [
+      "p5Low:1",
+      "esp:D23",
+      "green",
+      []
+    ],
+    [
+      "p5Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q4",
+      "p5:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "p6:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "p6:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "p6:ECHO",
+      "p6High:1",
+      "green",
+      []
+    ],
+    [
+      "p6High:2",
+      "p6Low:1",
+      "green",
+      []
+    ],
+    [
+      "p6Low:1",
+      "esp:D27",
+      "green",
+      []
+    ],
+    [
+      "p6Low:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q5",
+      "p6:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "inA:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "inA:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "inA:ECHO",
+      "inAHigh:1",
+      "green",
+      []
+    ],
+    [
+      "inAHigh:2",
+      "inALow:1",
+      "green",
+      []
+    ],
+    [
+      "inALow:1",
+      "esp:D32",
+      "green",
+      []
+    ],
+    [
+      "inALow:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q6",
+      "inA:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "inB:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "inB:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "inB:ECHO",
+      "inBHigh:1",
+      "green",
+      []
+    ],
+    [
+      "inBHigh:2",
+      "inBLow:1",
+      "green",
+      []
+    ],
+    [
+      "inBLow:1",
+      "esp:D33",
+      "green",
+      []
+    ],
+    [
+      "inBLow:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger1:Q7",
+      "inB:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "outA:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "outA:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "outA:ECHO",
+      "outAHigh:1",
+      "green",
+      []
+    ],
+    [
+      "outAHigh:2",
+      "outALow:1",
+      "green",
+      []
+    ],
+    [
+      "outALow:1",
+      "esp:D34",
+      "green",
+      []
+    ],
+    [
+      "outALow:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger2:Q0",
+      "outA:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "outB:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "outB:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "outB:ECHO",
+      "outBHigh:1",
+      "green",
+      []
+    ],
+    [
+      "outBHigh:2",
+      "outBLow:1",
+      "green",
+      []
+    ],
+    [
+      "outBLow:1",
+      "esp:D35",
+      "green",
+      []
+    ],
+    [
+      "outBLow:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "trigger2:Q1",
+      "outB:TRIG",
+      "orange",
+      []
+    ],
+    [
+      "servoIn:PWM",
+      "esp:D25",
+      "purple",
+      []
+    ],
+    [
+      "servoIn:V+",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "servoIn:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servoOut:PWM",
+      "esp:D26",
+      "purple",
+      []
+    ],
+    [
+      "servoOut:V+",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "servoOut:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:D21",
+      "blue",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:D22",
+      "purple",
+      []
+    ],
+    [
+      "esp:RX2",
+      "trigger1:DS",
+      "orange",
+      []
+    ],
+    [
+      "trigger1:Q7S",
+      "trigger2:DS",
+      "orange",
+      []
+    ],
+    [
+      "esp:TX2",
+      "trigger1:SHCP",
+      "blue",
+      []
+    ],
+    [
+      "esp:D4",
+      "trigger1:STCP",
+      "purple",
+      []
+    ],
+    [
+      "esp:VIN",
+      "trigger1:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:VIN",
+      "trigger1:MR",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "trigger1:OE",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "trigger1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:TX2",
+      "trigger2:SHCP",
+      "blue",
+      []
+    ],
+    [
+      "esp:D4",
+      "trigger2:STCP",
+      "purple",
+      []
+    ],
+    [
+      "esp:VIN",
+      "trigger2:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:VIN",
+      "trigger2:MR",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "trigger2:OE",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "trigger2:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  }
+}

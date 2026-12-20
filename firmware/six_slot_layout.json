@@ -1,0 +1,27 @@
+{
+  "status": "design_only",
+  "board": "wokwi-esp32-devkit-v1",
+  "slots": {
+    "P1": 13,
+    "P2": 14,
+    "P3": 18,
+    "P4": 16,
+    "P5": 17,
+    "P6": 27
+  },
+  "gates": {
+    "IN_A": 19,
+    "IN_B": 23,
+    "OUT_A": 32,
+    "OUT_B": 33
+  },
+  "servos": {
+    "entry": 25,
+    "exit": 26
+  },
+  "i2c": {
+    "sda": 21,
+    "scl": 22,
+    "lcd_address": "0x27"
+  }
+}

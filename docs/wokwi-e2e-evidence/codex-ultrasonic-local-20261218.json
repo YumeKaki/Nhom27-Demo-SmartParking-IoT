@@ -1,0 +1,76 @@
+{
+  "recorded_utc": "2026-12-17T17:43:12.346400+00:00",
+  "source": "Wokwi VS Code Serial and slider observed before MQTT login; logic analyzer independent capture",
+  "firmware_sha256": "c1eaf6851b6618135f6165118effa6b495ec545c229e01bec2ee66991bf7cafa",
+  "scope_capture": "codex-ultrasonic-scope-20261218.vcd",
+  "scope_recorded_utc": "2026-12-17T17:39:46Z",
+  "p1_pulse_us": {
+    "trigger_min": 197.258,
+    "echo": 1176.4,
+    "esp_gpio13": 1176.4
+  },
+  "startup_serial_cm": {
+    "IR_P1": 20,
+    "IR_P2": 152,
+    "IR_P3": 20,
+    "IR_P4": 20,
+    "IR_P5": 20,
+    "IR_P6": 20,
+    "IN_A": 152,
+    "IN_B": 152,
+    "OUT_A": 152,
+    "OUT_B": 152
+  },
+  "p1_slider_observations": [
+    {
+      "slider_cm": 46,
+      "serial_cm": 47,
+      "level": 1
+    },
+    {
+      "slider_cm": 167,
+      "serial_cm": 169,
+      "first_level": 1,
+      "stable_level": 0
+    },
+    {
+      "slider_cm": 10,
+      "serial_cm": 10,
+      "first_level": 0,
+      "stable_level": 1
+    }
+  ],
+  "additional_slots_recorded_utc": "2026-12-17T17:45:07.877339+00:00",
+  "additional_slider_observations": {
+    "P2": {
+      "slider_cm": 21,
+      "serial_cm": 21,
+      "first_level": 0,
+      "stable_level": 1
+    },
+    "P3": {
+      "slider_cm": 167,
+      "serial_cm": 169,
+      "first_level": 1,
+      "stable_level": 0
+    },
+    "P4": {
+      "slider_cm": 167,
+      "serial_cm": 169,
+      "first_level": 1,
+      "stable_level": 0
+    },
+    "P5": {
+      "slider_cm": 167,
+      "serial_cm": 169,
+      "first_level": 1,
+      "stable_level": 0
+    },
+    "P6": {
+      "slider_cm": 167,
+      "serial_cm": 169,
+      "first_level": 1,
+      "stable_level": 0
+    }
+  }
+}

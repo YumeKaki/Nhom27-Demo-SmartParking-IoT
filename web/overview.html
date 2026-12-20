@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tổng quan bãi đỗ · SmartPark</title><link rel="stylesheet" href="/web/overview.css"></head>
+<body><header><strong>SMARTPARK</strong><a href="/">Vận hành 3D ↗</a></header><main>
+<p class="meta">IT4735 · GIÁM SÁT</p><h1>Tổng quan bãi đỗ</h1><p id="health" role="status">Đang đọc trạng thái backend…</p>
+<section aria-label="Số liệu" id="metrics"></section>
+<section><h2>Vị trí đỗ</h2><div id="slots"></div><p id="gates">—</p></section>
+<section><h2>Trạng thái cảm biến</h2><div id="sensors" aria-live="polite"></div></section>
+<section id="wokwiSyncPanel" hidden aria-label="Đối chiếu cảm biến Wokwi">
+<h2>Đồng bộ switch Wokwi ↔ ESP32 <small id="wokwiSyncStatus">ĐANG KIỂM TRA</small></h2>
+<p id="wokwiSyncMeta" class="meta">Chờ PONG cùng phiên</p>
+<p id="wokwiOledStatus" class="meta">OLED: chờ dữ liệu</p>
+<div id="wokwiSyncRows" class="sync-grid"></div>
+<p class="meta">RAW: chân ESP32 · SW: sau debounce · FW: trạng thái đã xác nhận. Bảng chỉ kết luận khi GPIO/telemetry cùng phiên và seq.</p>
+</section>
+<section><h2>Cảnh báo</h2><p id="alerts">—</p></section>
+<div class="columns"><section><h2>Sự kiện gần đây</h2><ol id="events"></ol></section><section><h2>Lịch sử sử dụng</h2><ol id="history"></ol></section></div>
+<footer id="version">Chờ phiên thiết bị</footer></main><script type="module" src="/web/overview.js"></script></body></html>

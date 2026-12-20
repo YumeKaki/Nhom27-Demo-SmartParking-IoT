@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-12-19T02:49:08Z",
+  "profile": "public-test",
+  "root_cause": {
+    "backend_after_e2e": "The original backend had not exited. In the interactive Windows desktop session, PID 22888 was still the Python process serving 127.0.0.1:8000; the saved owner start-time matched Get-Process.",
+    "reported_logon_error": "tasklist.exe /FI \"PID eq 22888\" /FO CSV /NH returned ERROR: The user name or password is incorrect (exit 1) in the managed command-runner context. The error came from the process lookup helper, not MQTT credentials or backend startup.",
+    "api_timeout": "The command-runner shell could not inspect/reach the interactive desktop process. CHECK_DEMO from the VS Code terminal on the actual desktop returned healthy API and transport state.",
+    "database": "Existing SQLite data remained present; public-test events and telemetry each had 18 rows at read-only verification; row 18 remained accepted arrive."
+  },
+  "changed_files": [
+    "tools/demo-launcher.ps1",
+    "TEST_REPORT.md",
+    "CODEX_HANDOFF.md"
+  ],
+  "launcher_changes": [
+    "Removed tasklist.exe fallback; process validation uses Get-Process/start-time and expected listener ownership.",
+    "Added script line number to launcher error output."
+  ],
+  "verification": {
+    "existing_session_start_duplicate_guard": "PASS: START_DEMO refused duplicate start and identified port 8000 owner PID 22888.",
+    "check_existing_backend": "PASS: Backend Ready=True; Broker Connected=True; Device Online=True; Telemetry Fresh=True.",
+    "stop_owned_backend": "PASS: STOP_DEMO stopped launcher-owned PID 22888 only.",
+    "restart_after_stop": "PASS: START_DEMO public-test started successfully on 127.0.0.1:8000; follow-up CHECK_DEMO returned all four states True.",
+    "single_listener": "PASS: port 8000 was free after STOP; exclusive bind probe succeeded on restart, API became ready at the configured URL, and the launcher rejected the already occupied port before restart when PID 22888 was still active.",
+    "sqlite_preserved": "PASS: read-only query after restart found 18 event rows, 18 telemetry rows, and existing accepted arrive row id 18.",
+    "release": "No new release ZIP created."
+  }
+}

@@ -1,0 +1,169 @@
+[
+  {
+    "id": "localtab",
+    "type": "tab",
+    "label": "Local V3 · read-only observer",
+    "info": "No command output, no FSM. FastAPI remains dashboard source."
+  },
+  {
+    "id": "localbroker",
+    "type": "mqtt-broker",
+    "name": "Loopback Mosquitto",
+    "broker": "127.0.0.1",
+    "port": "${MQTT_PORT}",
+    "clientid": "smartpark-nodered-${PARKING_OBSERVER_ID}",
+    "usetls": false,
+    "protocolVersion": "4",
+    "cleansession": true,
+    "keepalive": "10",
+    "autoConnect": true
+  },
+  {
+    "id": "tele",
+    "type": "mqtt in",
+    "z": "localtab",
+    "name": "V2 telemetry",
+    "topic": "smartparking/v2/ESP32-SIM-01/telemetry",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "localbroker",
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "validate"
+      ]
+    ]
+  },
+  {
+    "id": "validate",
+    "type": "function",
+    "z": "localtab",
+    "name": "Schema + invariant + version validation",
+    "func": "const layout={\"schema_version\": 3, \"layout_id\": \"local-six-v1\", \"slots\": [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\", \"P6\"], \"sensors\": [\"IR_P1\", \"IR_P2\", \"IR_P3\", \"IR_P4\", \"IR_P5\", \"IR_P6\", \"IN_A\", \"IN_B\", \"OUT_A\", \"OUT_B\"], \"capacity\": 6};\n\nconst r=msg.payload,s=r?.snapshot,c=s?.counts;\nconst uuid=x=>typeof x==='string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);\nconst nn=x=>Number.isSafeInteger(x)&&x>=0;\nconst same=(a,b)=>Array.isArray(a)&&a.length===b.length&&b.every(x=>a.includes(x));\nif(!uuid(r?.session)||!uuid(s?.run_id)||!nn(s.seq)||s.schema_version!==layout.schema_version||s.layout_id!==layout.layout_id||\n s.device_id!=='ESP32-SIM-01'||r.result?.seq!==s.seq||r.result?.run_id!==s.run_id||\n !same(Object.keys(s.slots||{}),layout.slots)||!same(Object.keys(s.sensors||{}),layout.sensors)||\n !layout.sensors.every(k=>[0,1,null].includes(s.sensors[k]))||!Array.isArray(s.pending)||\n !Array.isArray(s.sensor_faults)||!s.sensor_faults.every(k=>layout.sensors.includes(k))||\n !c||c.capacity!==layout.capacity||![c.occupied,c.reserved,c.available,c.physically_free,c.admittable].every(nn)||\n c.occupied!==Object.values(s.slots).filter(x=>x!==null).length||\n c.reserved!==s.pending.length+Number(!!s.entry?.car)||c.occupied+c.reserved+c.available!==c.capacity||\n c.physically_free!==c.capacity-c.occupied||c.admittable!==(s.sensor_faults.length?0:c.available)||\n !['entry','exit'].every(g=>['OPEN','CLOSED'].includes(s[g]?.state))){\n global.set('rejected',(global.get('rejected')||0)+1);return null;\n}\nconst active=[...Object.values(s.slots).filter(Boolean),...s.pending,...['entry','exit'].map(g=>s[g].car).filter(Boolean)];\nif(new Set(active).size!==active.length || !s.cars ||\n !layout.slots.every(slot=>s.slots[slot]===null||(s.cars[s.slots[slot]]?.status==='PARKED'&&s.cars[s.slots[slot]]?.slot===slot))||\n !s.pending.every(cid=>s.cars[cid]?.status==='ADMITTED')||\n !['entry','exit'].every(g=>(s[g].state==='CLOSED')===(s[g].car===null)&&(!s[g].car||s.cars[s[g].car]?.status===(g==='entry'?'ENTRY_PENDING':'EXITING')))||\n Object.entries(s.cars).filter(([cid,car])=>['PARKED','ADMITTED','ENTRY_PENDING','EXITING'].includes(car.status)).some(([cid])=>!active.includes(cid)))return null;\nconst expected={};\nfor(const slot of layout.slots)expected['IR_'+slot]=Number(s.slots[slot]!==null);\nfor(const [g,p] of [['entry','IN'],['exit','OUT']])for(const beam of ['A','B']){\n if(typeof s[g][beam]!=='boolean')return null;expected[p+'_'+beam]=Number(s[g][beam]);\n}\nfor(const fault of s.sensor_faults)expected[fault]=null;\nif(layout.sensors.some(k=>expected[k]!==s.sensors[k]))return null;\nconst previous=global.get('latest');\nif(previous && (s.seq<previous.snapshot.seq||(s.seq===previous.snapshot.seq&&s.run_id!==previous.snapshot.run_id)))return null;\nconst canonical=x=>JSON.stringify(x,(k,v)=>k==='generated_at'?undefined:v);\nif(previous && s.seq===previous.snapshot.seq && canonical(s)!==canonical(previous.snapshot))return null;\nconst changed=!previous||s.seq!==previous.snapshot.seq;\nglobal.set('latest',{snapshot:s,session:r.session,received_at:Date.now(),retained:!!msg.retain});\nif(!changed)return null;\nconst history=global.get('events')||[];\n// First retained snapshot is a baseline, not a newly executed command.\nif(previous){history.unshift({run_id:s.run_id,seq:s.seq,action:r.result.action,description:r.result.description});history.splice(30);}\nglobal.set('events',history);\nmsg.payload={source:'validated device MQTT observer',run_id:s.run_id,seq:s.seq,slots:s.slots,counts:c,baseline:!previous};return msg;\n",
+    "outputs": 1,
+    "x": 430,
+    "y": 80,
+    "wires": [
+      [
+        "readmodel"
+      ]
+    ]
+  },
+  {
+    "id": "readmodel",
+    "type": "debug",
+    "z": "localtab",
+    "name": "P1–P6 / counts / run / seq",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 760,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "heartbeat",
+    "type": "mqtt in",
+    "z": "localtab",
+    "name": "Live heartbeat (not retained)",
+    "topic": "smartparking/v2/ESP32-SIM-01/heartbeat",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "localbroker",
+    "x": 150,
+    "y": 150,
+    "wires": [
+      [
+        "presence"
+      ]
+    ]
+  },
+  {
+    "id": "presence",
+    "type": "function",
+    "z": "localtab",
+    "name": "Observer freshness",
+    "func": "if(!msg.retain && typeof msg.payload?.session==='string')global.set('beat',{session:msg.payload.session,at:Date.now()});return null;",
+    "outputs": 1,
+    "x": 440,
+    "y": 150,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "status",
+    "type": "status",
+    "z": "localtab",
+    "scope": [
+      "tele"
+    ],
+    "x": 150,
+    "y": 210,
+    "wires": [
+      [
+        "connection"
+      ]
+    ]
+  },
+  {
+    "id": "connection",
+    "type": "function",
+    "z": "localtab",
+    "name": "Broker connection",
+    "func": "global.set('broker_connected',msg.status?.text==='node-red:common.status.connected');return null;",
+    "outputs": 1,
+    "x": 450,
+    "y": 210,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "http",
+    "type": "http in",
+    "z": "localtab",
+    "name": "Read-only observer evidence",
+    "url": "/parking/v3/latest",
+    "method": "get",
+    "upload": false,
+    "x": 160,
+    "y": 290,
+    "wires": [
+      [
+        "snapshot"
+      ]
+    ]
+  },
+  {
+    "id": "snapshot",
+    "type": "function",
+    "z": "localtab",
+    "name": "Read model (never drives parking)",
+    "func": "const latest=global.get('latest')||null,beat=global.get('beat'),broker=!!global.get('broker_connected');msg.payload={source:'Node-RED observer; not backend commit confirmation',latest,broker_connected:broker,stale:!broker||!latest||!beat||beat.session!==latest.session||Date.now()-beat.at>7000||Date.now()-latest.received_at>7000,events:global.get('events')||[],rejected:global.get('rejected')||0};return msg;",
+    "outputs": 1,
+    "x": 460,
+    "y": 290,
+    "wires": [
+      [
+        "response"
+      ]
+    ]
+  },
+  {
+    "id": "response",
+    "type": "http response",
+    "z": "localtab",
+    "name": "JSON",
+    "statusCode": "",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "x": 760,
+    "y": 290,
+    "wires": []
+  }
+]

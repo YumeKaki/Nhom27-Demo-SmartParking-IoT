@@ -1,0 +1,50 @@
+{
+  "captured_at_utc": "2026-12-19T02:18:05Z",
+  "profile": "public-test",
+  "broker": "test.mosquitto.org:8883 (TLS CA verification)",
+  "namespace": "smartparking/public-test/spiot3d-7e39c1/v2",
+  "device_id": "ESP32-SIM-01",
+  "firmware_run_id": "2e5386ff-0450-4d1d-84ab-6f2a37c95aa8",
+  "sensor_evidence": {
+    "source": "Wokwi HC-SR04 real simulated distance inputs, freshly loaded after Stop/Start",
+    "preset_cm": {
+      "P1": 152,
+      "IN_A": 22
+    },
+    "telemetry_seq_before_command": 0,
+    "sensors": {
+      "IR_P1": 0,
+      "IR_P2": 0,
+      "IR_P3": 1,
+      "IR_P4": 1,
+      "IR_P5": 1,
+      "IR_P6": 1,
+      "IN_A": true,
+      "IN_B": false,
+      "OUT_A": false,
+      "OUT_B": false
+    },
+    "api_and_sqlite_match": true,
+    "dashboard_3d_and_topic_inspector_match": true
+  },
+  "command_evidence": {
+    "action": "arrive",
+    "command_id": "b3f9e989-43ff-4ac0-9bcb-dbb6bfc7e5cb",
+    "dashboard_ack": "executed",
+    "telemetry_seq_after_command": 1,
+    "entry_gate": "OPEN",
+    "reserved": 1,
+    "sqlite_row_id": 18,
+    "sqlite_at": "2026-12-19T09:15:47.762+07:00",
+    "sqlite_run_id": "2e5386ff-0450-4d1d-84ab-6f2a37c95aa8",
+    "sqlite_command_state": "OPEN"
+  },
+  "checks": {
+    "mqtt_live_and_fresh_during_acceptance": "PASS",
+    "telemetry_api_sqlite_dashboard_alignment_before_command": "PASS",
+    "dashboard_to_esp32_command_and_matching_ack_id": "PASS (Dashboard inspector showed identical command_id on command and ACK)",
+    "servo_physical_motion": "NOT independently confirmed; Dashboard gate state and 3D barrier showed OPEN",
+    "backend_after_capture": "BLOCKED: API stopped responding; launcher restart attempt returned Windows 'The user name or password is incorrect.'",
+    "release": "NOT CREATED"
+  }
+}
