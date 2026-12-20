@@ -1,7 +1,8 @@
 @echo off
 setlocal
 
-cd /d "%~dp0"
+for %%I in ("%~dp0..\..") do set "PROJECT_ROOT=%%~fI"
+cd /d "%PROJECT_ROOT%"
 
 set "PARKING_MODE=wokwi_serial"
 set "WOKWI_SERIAL_URL=rfc2217://127.0.0.1:4015"
@@ -11,7 +12,7 @@ set "PARKING_PORT=8000"
 echo [1/5] Checking Python serial dependencies
 python -c "import serial, fastapi, uvicorn; print('PASS: Python serial/backend dependencies')"
 if errorlevel 1 (
-  echo FAIL: install with python -m pip install -r requirements-wokwi-serial.txt
+  echo FAIL: install with python -m pip install -r firmware\wokwi_serial\requirements.txt
   exit /b 1
 )
 

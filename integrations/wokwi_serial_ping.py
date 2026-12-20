@@ -42,7 +42,7 @@ def main():
     try:
         import serial
     except ImportError:
-        print("FAIL: pyserial is missing; install requirements-wokwi-serial.txt", file=sys.stderr)
+        print("FAIL: pyserial is missing; install firmware/wokwi_serial/requirements.txt", file=sys.stderr)
         return 2
     try:
         port = serial.serial_for_url(args.url, baudrate=115200, timeout=0.2)

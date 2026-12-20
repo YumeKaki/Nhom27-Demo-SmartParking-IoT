@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from device_simulator import Device
+from tools.simulators.device_simulator import Device
 from iot_core import device_wire as wire
 from iot_core.device_adapter import DeviceAdapter
 

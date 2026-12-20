@@ -1,4 +1,4 @@
-from telegram_monitor import Alerts
+from integrations.telegram.telegram_monitor import Alerts
 
 
 def sample(online=True, broker=True, available=1, faults=()):

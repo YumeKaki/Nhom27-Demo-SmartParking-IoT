@@ -38,7 +38,9 @@ Khoảng cách chính xác có thể dao động do mô phỏng/lọc; dùng g�
 - `CHECK_DEMO.bat` hiển thị riêng trạng thái backend, broker, thiết bị và độ mới telemetry. API health đơn thuần không chứng minh thiết bị online.
 - `STOP_DEMO.bat` dừng backend do launcher quản lý. Dừng Wokwi riêng trong VS Code khi kết thúc.
 
-## 5. Kiểm thử và giới hạn
+## 5. Giao thức, kiểm thử và giới hạn
+
+Xem [MQTT V2 contract](../protocols/MQTT_CONTRACT.md) để biết topic, payload và session/sequence rules.
 
 Chạy `python -m pytest -q tests`, `node --test tests/*.test.mjs`, và lệnh PlatformIO ở trên để chạy test/build cục bộ. Kết quả test không thay thế nghiệm thu live; Wokwi là mô phỏng, chưa chứng minh phần cứng/barie vật lý.
 

@@ -1,5 +1,6 @@
 @echo off
-cd /d "%~dp0"
+for %%I in ("%~dp0..\..") do set "PROJECT_ROOT=%%~fI"
+cd /d "%PROJECT_ROOT%"
 py -m pip install -r requirements.txt
 if errorlevel 1 (
   echo Khong cai duoc thu vien. Kiem tra Python / pip.

@@ -5,7 +5,7 @@ import sys
 import time
 from uuid import uuid4
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from device_simulator import Device
+from tools.simulators.device_simulator import Device
 from iot_core.device_wire import Envelope
 from iot_core.domain import now, SLOTS
 

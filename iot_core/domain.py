@@ -57,7 +57,7 @@ class ParkingController:
     @staticmethod
     def _assert_invariants(st: dict) -> None:
         if sorted(st["slots"].keys()) != list(SLOTS):
-            raise AssertionError("Layout mismatch: run explicit migrate_six_slots.py on a COPY of legacy database")
+            raise AssertionError("Layout mismatch: run tools/maintenance/migrate_six_slots.py on a COPY of legacy database")
         if st.get("schema_version") != SCHEMA_VERSION or st.get("layout_id") != LAYOUT_ID:
             raise AssertionError("Unsupported schema/layout; explicit database migration required")
         counts = ParkingController.counts(st)

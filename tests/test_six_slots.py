@@ -1,13 +1,13 @@
 import copy, hashlib, json, sqlite3, time
 from uuid import uuid4
 import pytest
-from device_simulator import Device
+from tools.simulators.device_simulator import Device
 from iot_core.domain import ParkingController, DomainError
 from iot_core.layout import SLOTS, SENSORS, SCHEMA_VERSION
 from iot_core.device_wire import Envelope
 from iot_core.device_adapter import validate_report
 from iot_core.storage import Storage
-from migrate_six_slots import migrate
+from tools.maintenance.migrate_six_slots import migrate
 
 def apply(d,action,**kw):
     st=d.fsm.state

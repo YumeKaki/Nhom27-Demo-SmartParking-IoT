@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 
-from device_simulator import Device
+from tools.simulators.device_simulator import Device
 from iot_core.device_wire import Envelope
 from iot_core.domain import DomainError
 

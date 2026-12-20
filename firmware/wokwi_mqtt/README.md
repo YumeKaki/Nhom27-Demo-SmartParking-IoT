@@ -16,6 +16,6 @@ The `esp32dev-public-test` environment selects the public-test profile at compil
 
 Public-test connects to `test.mosquitto.org:8883` using `mosquitto_test_ca.h`, with certificate verification and no username/password. Do not use `setInsecure()` or put broker credentials in source.
 
-The sensor driver samples asynchronously with a bounded echo timeout, applies per-input presence hysteresis, and reports invalid readings as faults. MQTT uses the V2 contract, TLS, QoS 1, session/run/sequence IDs, heartbeat, command ACK/report correlation and retained status/telemetry as defined by `MQTT_CONTRACT.md`. Do not run another simulator with the same device ID while this firmware is active.
+The sensor driver samples asynchronously with a bounded echo timeout, applies per-input presence hysteresis, and reports invalid readings as faults. MQTT uses the V2 contract, TLS, QoS 1, session/run/sequence IDs, heartbeat, command ACK/report correlation and retained status/telemetry as defined by `../../docs/protocols/MQTT_CONTRACT.md`. Do not run another simulator with the same device ID while this firmware is active.
 
-In VS Code, open this folder and run **F1 → Wokwi: Start Simulator**. See the root [DEMO_GUIDE.md](../../DEMO_GUIDE.md) for the complete end-to-end scenario.
+In VS Code, open this folder and run **F1 → Wokwi: Start Simulator**. See the root [DEMO_GUIDE.md](../../docs/guides/DEMO_GUIDE.md) for the complete end-to-end scenario.

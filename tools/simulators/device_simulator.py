@@ -1,12 +1,16 @@
-"""Independent MQTT device. Run with python device_simulator.py."""
+"""Independent MQTT device simulator. Run tools/simulators/device_simulator.py."""
 import json
 import logging
 import os
 import sqlite3
+import sys
 import threading
 import time
 from pathlib import Path
 from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 from iot_core import device_wire as w
 from iot_core.domain import DomainError, ParkingController, now
@@ -59,7 +63,7 @@ class Device:
 
 
 def main():
-    d = Device(os.getenv("DEVICE_DB", str(Path(__file__).parent/"data"/"local-v3"/"device.sqlite3")))
+    d = Device(os.getenv("DEVICE_DB", str(ROOT / "data" / "local-v3" / "device.sqlite3")))
     c = w.client("sim")
     c.will_set(w.STATUS, json.dumps({"online":False}), qos=1, retain=True)
 

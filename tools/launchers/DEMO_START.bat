@@ -1,6 +1,6 @@
 @echo off
 setlocal
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\demo-orchestrator.ps1" Start
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\demo-orchestrator.ps1" Start
 set "rc=%errorlevel%"
 if not "%rc%"=="0" (
   echo.

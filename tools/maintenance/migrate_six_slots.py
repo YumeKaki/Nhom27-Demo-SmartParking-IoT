@@ -2,6 +2,11 @@
 import argparse, json, sqlite3
 from pathlib import Path
 from uuid import uuid4
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
 from iot_core.domain import ParkingController, now
 from iot_core.layout import SCHEMA_VERSION, LAYOUT_ID, SLOTS
 

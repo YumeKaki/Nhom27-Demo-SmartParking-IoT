@@ -43,10 +43,10 @@ Trong profile hiện tại, public-test broker là `test.mosquitto.org:8883` v�
 | `firmware/wokwi_mqtt/` | Firmware Wokwi hiện tại, `diagram.json`, `wokwi.toml`, driver HC-SR04 và PlatformIO config. |
 | `firmware/wokwi_serial/` | Firmware và cấu hình cho mode Wokwi Serial thay thế. |
 | `firmware/http_probe/` | Probe HTTP/TLS riêng; không phải firmware bãi xe chính. |
-| `integrations/` | MQTT CA/flows và công cụ tích hợp tùy chọn, gồm Node-RED. |
+| `integrations/` | MQTT CA/flow tùy chọn và tích hợp Telegram. |
 | `tests/` | Python, JavaScript, MQTT contract, wiring và firmware filter tests. |
-| `tools/` | Launcher/helper, observer và tiện ích project. |
-| Root `.bat` files | Setup, start/check/stop demo và launcher cho các mode có sẵn. |
+| `tools/` | `launchers/`, `simulators/`, `diagnostics/`, `maintenance/` và helper. |
+| Root `.bat` files | Chỉ giữ SETUP, START_DEMO, CHECK_DEMO và STOP_DEMO. Launcher tương thích/serial nằm trong `tools/launchers/`. |
 | `data/` | SQLite runtime; được tạo khi chạy và không đưa lên Git. |
 
 Không tạo thư mục `backend/` hoặc `dashboard/` trùng với cấu trúc hiện tại: backend nằm ở `app.py`/`iot_core/`, còn Dashboard nằm ở `web/`.
@@ -67,11 +67,10 @@ python -m platformio run -d firmware/wokwi_mqtt -e esp32dev-public-test
 
 Launcher khởi động backend, kiểm tra readiness và mở Dashboard trong trình duyệt:
 
-1. Chạy `START_DEMO.bat`.
-2. Chọn `public-test`.
-3. Dashboard 3D: `http://127.0.0.1:8000/` (hoặc port launcher in ra nếu port mặc định không khả dụng).
-4. Tổng quan 2D: thêm `/overview`.
-5. Dùng `CHECK_DEMO.bat` để xem riêng backend, broker, thiết bị và telemetry; dùng `STOP_DEMO.bat` để dừng backend do launcher quản lý.
+1. Chạy `START_DEMO.bat`; launcher tự dùng public-test.
+2. Dashboard 3D: `http://127.0.0.1:8000/` (hoặc port launcher in ra nếu port mặc định không khả dụng).
+3. Tổng quan 2D: thêm `/overview`.
+4. Dùng `CHECK_DEMO.bat` để xem riêng backend, broker, thiết bị và telemetry; dùng `STOP_DEMO.bat` để dừng backend do launcher quản lý.
 
 Dashboard không có frontend server/build riêng. FastAPI trả `web/index.html` ở `/`, `web/overview.html` ở `/overview` và static files qua `/web`. Hai trang lấy snapshot bằng `/api/state`, gửi command tới `/api/command` và nhận cập nhật qua WebSocket `/ws`.
 
@@ -79,7 +78,7 @@ Dashboard không có frontend server/build riêng. FastAPI trả `web/index.html
 
 Sau khi build thành công, mở `firmware/wokwi_mqtt/` trong VS Code, chọn **F1 → Wokwi: Start Simulator** rồi chờ Serial báo MQTT connected, command subscription và telemetry. Launcher mở đúng thư mục nhưng không tự bấm Start Simulator. Không chạy Python simulator cùng `ESP32-SIM-01`.
 
-Firmware chỉ có PlatformIO environment `esp32dev-public-test`; MQTT public-test không cần username/password. Xem [DEMO_GUIDE.md](DEMO_GUIDE.md) cho các bước đổi distance và demo command.
+Firmware chỉ có PlatformIO environment `esp32dev-public-test`; MQTT public-test không cần username/password. Xem [DEMO_GUIDE.md](docs/guides/DEMO_GUIDE.md) cho các bước đổi distance và demo command.
 
 ## Kết quả kiểm thử
 
@@ -100,5 +99,5 @@ Evidence chọn lọc:
 
 ## Tài liệu giao thức và demo
 
-- [DEMO_GUIDE.md](DEMO_GUIDE.md)
-- [MQTT_CONTRACT.md](MQTT_CONTRACT.md)
+- [DEMO_GUIDE.md](docs/guides/DEMO_GUIDE.md)
+- [MQTT_CONTRACT.md](docs/protocols/MQTT_CONTRACT.md)

@@ -1,6 +1,6 @@
 from uuid import uuid4
 from fastapi.testclient import TestClient
-from wokwi_http_probe import DEVICE, make_bridge
+from tools.diagnostics.wokwi_http_probe import DEVICE, make_bridge
 
 
 def test_challenge_requires_poll_and_matching_boot_session_nonce_counter():

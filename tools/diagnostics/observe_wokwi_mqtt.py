@@ -6,6 +6,8 @@ import json
 import sqlite3
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
 from urllib.request import urlopen
 
 from websockets.asyncio.client import connect
@@ -17,7 +19,7 @@ def snapshot_key(snapshot):
 
 
 async def observe(output, duration):
-    db_path = Path("data/public-test/server.sqlite3").resolve().as_uri()
+    db_path = (ROOT / "data" / "public-test" / "server.sqlite3").resolve().as_uri()
     deadline = time.monotonic() + duration
     last_state = None
     seen = set()

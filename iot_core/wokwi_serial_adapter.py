@@ -286,7 +286,7 @@ class WokwiSerialAdapter(SnapshotPublisher):
             import serial
         except ImportError as exc:
             with self.condition:
-                self.pending = {"error": "pyserial is required; install requirements-wokwi-serial.txt"}
+                self.pending = {"error": "pyserial is required; install firmware/wokwi_serial/requirements.txt"}
                 self._changed()
             logging.error("Wokwi serial mode requires pyserial: %s", exc)
             return
