@@ -16,9 +16,9 @@
     "servername": "test.mosquitto.org"
   },
   {
-    "id": "ptspcloud",
+    "id": "ptspbroker",
     "type": "mqtt-broker",
-    "name": "Mosquitto public-test (demo only)",
+    "name": "Mosquitto public-test demo",
     "broker": "test.mosquitto.org",
     "port": "8883",
     "tls": "ptsptls",
@@ -37,7 +37,7 @@
     "topic": "smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/telemetry",
     "qos": "1",
     "datatype": "utf8",
-    "broker": "ptspcloud",
+    "broker": "ptspbroker",
     "x": 130,
     "y": 80,
     "wires": [

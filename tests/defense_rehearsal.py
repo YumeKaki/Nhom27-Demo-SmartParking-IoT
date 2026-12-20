@@ -73,6 +73,6 @@ def rehearse(client, db):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         db = os.path.join(tmp, "rehearsal.db")
-        os.environ.update(PARKING_MODE='legacy_bus', PARKING_DB=db, MQTT_HOST="", PARKING_DEMO_TOKEN="")
+        os.environ.update(PARKING_MODE='legacy_bus', PARKING_DB=db, PARKING_DEMO_TOKEN="")
         with TestClient(app) as client:
             rehearse(client, db)

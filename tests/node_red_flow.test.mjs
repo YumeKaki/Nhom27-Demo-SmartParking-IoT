@@ -2,12 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const flow=JSON.parse(fs.readFileSync(new URL('../integrations/node-red-v2-local.json',import.meta.url)));
-test('local Node-RED is observation only with versioned validation',()=>{
+const flow=JSON.parse(fs.readFileSync(new URL('../integrations/node-red-v2-public-test.json',import.meta.url)));
+test('public-test Node-RED is read-only with verified TLS and V2 validation',()=>{
  assert.equal(flow.filter(n=>n.type==='mqtt out').length,0);
- assert.equal(flow.find(n=>n.type==='mqtt-broker').broker,'127.0.0.1');
- const code=flow.find(n=>n.id==='validate').func;
- const memory=new Map();const sandbox={msg:{payload:{}},global:{get:k=>memory.get(k),set:(k,v)=>memory.set(k,v)}};
+ const broker=flow.find(n=>n.type==='mqtt-broker');
+ assert.equal(broker.broker,'test.mosquitto.org');
+ assert.equal(broker.port,'8883');
+ assert.equal(broker.usetls,true);
+ assert.equal(broker.user,undefined);
+ assert.equal(broker.password,undefined);
+ const tls=flow.find(n=>n.type==='tls-config');
+ assert.equal(tls.verifyservercert,true);
+ assert.match(tls.ca,/BEGIN CERTIFICATE/);
+ const code=flow.find(n=>n.type==='function'&&n.name==='Validate and deduplicate').func;
+ const memory=new Map();const sandbox={msg:{payload:{}},node:{warn:()=>{}},global:{get:k=>memory.get(k),set:(k,v)=>memory.set(k,v)}};
  const result=vm.runInNewContext('(function(){'+code+'})()',sandbox);
- assert.equal(result,null);assert.equal(memory.get('rejected'),1);
+ assert.equal(result,null);
 });

@@ -1,12 +1,14 @@
-# MQTT V2 contract
+# MQTT V2 contract — public-test demo
+
+Broker `test.mosquitto.org:8883`, TLS certificate verification enabled, anonymous auth. Public broker is shared; use demo data only.
 
 Device: `ESP32-SIM-01`
 
-- Command: `smartparking/v2/ESP32-SIM-01/command`
-- ACK: `smartparking/v2/ESP32-SIM-01/ack`
-- Telemetry: `smartparking/v2/ESP32-SIM-01/telemetry`
-- Heartbeat: `smartparking/v2/ESP32-SIM-01/heartbeat`
-- Status: `smartparking/v2/ESP32-SIM-01/status`
+- Command: `smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/command`
+- ACK: `smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/ack`
+- Telemetry: `smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/telemetry`
+- Heartbeat: `smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/heartbeat`
+- Status: `smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/status`
 
 - Command từ backend dùng `command_id`, `session`, `run_id`, `seq`, `expires`, `action` và `slot`/`sensor` tùy lệnh. Backend publish QoS 1 và không retain.
 - Firmware publish heartbeat với `session` và `at`; telemetry chứa `session`, `snapshot` và `result`. ID của lệnh xuất hiện trong cả `result.command_id` và ACK. Một từ chối nghiệp vụ như `PARKING_FULL` có `result.accepted=false` và ACK `executed` nếu firmware đã xử lý và ghi nhận kết quả.

@@ -17,5 +17,5 @@ def main():
     runtime=ROOT/'.runtime/node-red';runtime.mkdir(parents=True,exist_ok=True)
     for name in ('package.json','package-lock.json'):shutil.copyfile(ROOT/'integrations/node-red-runtime'/name,runtime/name)
     subprocess.run([node,str(npm),'ci','--prefix',str(runtime),'--ignore-scripts','--no-audit','--no-fund'],check=True)
-    print('Node-RED 5.0.10 installed locally; no cloud setup needed')
+    print('Optional Node-RED runtime installed for public-test observation')
 if __name__=='__main__':main()

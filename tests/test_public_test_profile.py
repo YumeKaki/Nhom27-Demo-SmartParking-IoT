@@ -1,9 +1,10 @@
 import ssl
 import re
 import json
+import pytest
 from pathlib import Path
 
-from iot_core.cloud_mqtt import PublicTestBroker, mqtt_profile
+from iot_core.public_test_mqtt import PublicTestBroker, mqtt_profile
 from iot_core.device_wire import client
 
 
@@ -23,8 +24,9 @@ def test_public_test_profile_is_tls_only(monkeypatch):
     assert context.minimum_version == ssl.TLSVersion.TLSv1_2
 
 
-def test_unknown_profile_fails_closed(monkeypatch):
-    monkeypatch.setenv("PARKING_MQTT_PROFILE", "public")
+@pytest.mark.parametrize("profile", ["public", "cloud", "local"])
+def test_unknown_profile_fails_closed(monkeypatch, profile):
+    monkeypatch.setenv("PARKING_MQTT_PROFILE", profile)
     try:
         mqtt_profile()
     except ValueError as exc:

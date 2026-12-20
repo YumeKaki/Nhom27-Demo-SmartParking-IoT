@@ -5,12 +5,11 @@ from uuid import uuid4
 import pytest
 import os
 import ssl
-import socket
 from unittest.mock import Mock
+import socket
 
 from iot_core.device_adapter import validate_report
 from iot_core.domain import initial_state, ParkingController
-from iot_core.cloud_mqtt import CloudBroker
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,14 +19,15 @@ FIRMWARE = ROOT / "firmware" / "wokwi_mqtt"
 def test_wokwi_mqtt_firmware_contract_assets():
     sketch = (FIRMWARE / "sketch.ino").read_text(encoding="utf-8")
     assert 'constexpr char DEVICE_ID[] = "ESP32-SIM-01";' in sketch
-    assert 'topicRoot = "smartparking/v2"' in sketch
     assert 'smartparking/public-test/spiot3d-7e39c1/v2' in sketch
     assert 'snprintf(commandTopic,sizeof(commandTopic),"%s/%s/command",topicRoot,DEVICE_ID)' in sketch
     assert 'snprintf(reportTopic,sizeof(reportTopic),"%s/%s/telemetry",topicRoot,DEVICE_ID)' in sketch
-    assert 'tls.setCACert(publicTestProfile?mosquittoTestCA:deploymentCA)' in sketch
+    assert 'tls.setCACert(mosquittoTestCA)' in sketch
+    assert 'mqtt.begin("test.mosquitto.org",8883,mqttTransport)' in sketch
+    assert "deployment_ca" not in sketch and "mqttPassword" not in sketch
     assert 'mqtt.setKeepAlive(8)' in sketch
     assert 'mqtt.setWill(statusTopic,willPayload,true,1)' in sketch
-    assert 'publicTestProfile?mqtt.connect(clientId):mqtt.connect(clientId,mqttUser,mqttPassword)' in sketch
+    assert 'mqtt.connect(clientId)' in sketch
     assert 'mqtt.subscribe(commandTopic,1)' in sketch
     assert 'pendingPublishPayload.c_str(),' in sketch
     assert 'mqtt.publish(topic,payload,retained,1)' in sketch
@@ -55,15 +55,15 @@ def test_wokwi_report_passes_backend_validation():
 
 
 @pytest.mark.parametrize("topic", [
-    "smartparking/v1/ESP32-SIM-01/telemetry",
-    "smartparking/v2/ESP32-SIM-02/telemetry",
-    "smartparking/v2/ESP32-SIM-01/unknown",
+    "smartparking/public-test/spiot3d-7e39c1/v1/ESP32-SIM-01/telemetry",
+    "smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-02/telemetry",
+    "smartparking/public-test/spiot3d-7e39c1/v2/ESP32-SIM-01/unknown",
 ])
 def test_invalid_topic_shape_is_rejected(topic):
     parts = topic.split("/")
-    valid = (len(parts) == 4 and parts[:2] == ["smartparking", "v2"]
-             and parts[2] == "ESP32-SIM-01"
-             and parts[3] in {"command", "ack", "telemetry", "heartbeat", "status"})
+    valid = (len(parts) == 6 and parts[:4] == ["smartparking", "public-test", "spiot3d-7e39c1", "v2"]
+             and parts[4] == "ESP32-SIM-01"
+             and parts[5] in {"command", "ack", "telemetry", "heartbeat", "status"})
     assert not valid
 
 
@@ -85,19 +85,13 @@ def test_invalid_payload_schema_is_rejected(monkeypatch):
         validate_report(report)
 
 
-def test_wrong_ca_fails_closed(tmp_path, monkeypatch):
-    ca = tmp_path / "wrong.crt"
-    ca.write_text("not a certificate", encoding="ascii")
-    monkeypatch.setenv("PARKING_CLOUD_HOST", "p0c4518f.ala.asia-southeast1.emqxsl.com")
-    monkeypatch.setenv("PARKING_CLOUD_PORT", "8883")
-    monkeypatch.setenv("PARKING_CLOUD_USER", "smartparking")
-    monkeypatch.setenv("PARKING_CLOUD_PASSWORD", "test-only")
-    monkeypatch.setenv("PARKING_CLOUD_DEVICE", "ESP32-SIM-01")
-    monkeypatch.setenv("PARKING_CLOUD_CA", str(ca))
-    config = CloudBroker.from_env()
+def test_public_test_tls_configuration_is_fixed_and_verified():
+    from iot_core.public_test_mqtt import PublicTestBroker
     client = Mock()
-    with pytest.raises(ssl.SSLError):
-        config.configure(client)
+    PublicTestBroker().configure(client)
+    context = client.tls_set_context.call_args.args[0]
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
 
 
 def test_broker_offline_is_not_reported_as_mqtt_success():

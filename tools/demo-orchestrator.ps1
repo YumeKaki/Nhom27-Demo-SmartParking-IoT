@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $backendScript = Join-Path $PSScriptRoot 'demo-launcher.ps1'
-$backendOwnerFile = Join-Path $root 'data/cloud/demo-owner.json'
+$backendOwnerFile = Join-Path $root 'data/public-test/demo-owner.json'
 $orchestratorDir = Join-Path $root 'data/demo-orchestrator'
 $ownerFile = Join-Path $orchestratorDir 'owner.json'
 $nodeRedDir = Join-Path $env:USERPROFILE '.node-red'

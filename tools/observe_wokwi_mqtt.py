@@ -17,7 +17,7 @@ def snapshot_key(snapshot):
 
 
 async def observe(output, duration):
-    db_path = Path("data/cloud/server.sqlite3").resolve().as_uri()
+    db_path = Path("data/public-test/server.sqlite3").resolve().as_uri()
     deadline = time.monotonic() + duration
     last_state = None
     seen = set()

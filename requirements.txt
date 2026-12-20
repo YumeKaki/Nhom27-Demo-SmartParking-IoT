@@ -2,5 +2,4 @@ fastapi>=0.110,<1
 uvicorn>=0.27,<1
 # WebSocket protocol backend for the live dashboard (including clean installs).
 websockets>=13,<16
-# Optional: to connect to a real local MQTT broker instead of virtual Pub/Sub
-# paho-mqtt>=2.0,<3
+paho-mqtt>=2,<3

@@ -16,7 +16,7 @@ python -m platformio run -d firmware/wokwi_mqtt -e esp32dev-public-test
 
 ## 2. Khởi động hệ thống
 
-1. Chạy `START_DEMO.bat`, chọn `public-test`. Launcher khởi động backend, mở Dashboard và workspace Wokwi.
+1. Chạy `START_DEMO.bat`; launcher tự khởi động profile public-test. Launcher khởi động backend, mở Dashboard và workspace Wokwi.
 2. Dùng `CHECK_DEMO.bat` để kiểm tra Backend Ready, Broker Connected, Device Online và Telemetry Fresh riêng biệt. Chỉ tiếp tục khi backend/broker sẵn sàng.
 3. Trong VS Code nhấn **F1 → Wokwi: Start Simulator**. Đây là thao tác cần thực hiện trong Wokwi; launcher không tự bấm Start Simulator.
 4. Chờ Serial báo Wi-Fi/MQTT connected, command subscription và telemetry. Truy cập URL được launcher in ra (mặc định `http://127.0.0.1:8000`, có thể chọn 8001 nếu 8000 không khả dụng); Dashboard 3D ở `/`, tổng quan 2D ở `/overview`.

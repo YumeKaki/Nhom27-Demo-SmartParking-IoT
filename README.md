@@ -17,21 +17,21 @@ Mô hình bãi đỗ xe thông minh dùng ESP32 trên Wokwi, mười cảm biế
 - FastAPI kiểm tra schema, session, `run_id` và `seq`, lưu trạng thái/sự kiện/telemetry trong SQLite, rồi phát trạng thái đã xác minh qua WebSocket.
 - Dashboard 3D hiển thị bãi xe và nhận command; trang 2D hiển thị tổng quan. Backend chỉ xác nhận command sau khi đối chiếu ACK/report với `command_id`.
 - Firmware điều khiển OLED và servo trong Wokwi; cảm biến mô phỏng được thay đổi bằng thanh distance của Wokwi.
-- Demo mặc định dùng public-test TLS broker. EMQX Cloud là profile riêng, cần deployment và credential bên ngoài.
+- Demo dùng duy nhất MQTT public-test qua TLS.
 
 ## Kiến trúc và luồng dữ liệu
 
 ```text
 ESP32 / Wokwi
   → MQTT V2 qua TLS, QoS 1
-  → MQTT broker (public-test mặc định; EMQX Cloud là profile tùy chọn)
+  → Mosquitto public-test qua MQTT TLS
   → FastAPI / DeviceAdapter
   → SQLite
   → WebSocket (/ws)
   → Dashboard 3D (/) và tổng quan 2D (/overview)
 ```
 
-Trong profile hiện tại, public-test broker là `test.mosquitto.org:8883` với CA xác minh trong `integrations/mosquitto.org.crt`. MQTT namespace là `smartparking/public-test/spiot3d-7e39c1/v2`. Broker công cộng không bảo đảm riêng tư; chỉ gửi dữ liệu demo. EMQX Cloud không phải broker mặc định của profile này.
+Trong profile hiện tại, public-test broker là `test.mosquitto.org:8883` với CA xác minh trong `integrations/mosquitto.org.crt`. MQTT namespace là `smartparking/public-test/spiot3d-7e39c1/v2`. Broker công cộng không bảo đảm riêng tư; chỉ gửi dữ liệu demo. Đây là MQTT broker duy nhất được hỗ trợ cho demo.
 
 ## Cấu trúc repository
 
@@ -42,7 +42,7 @@ Trong profile hiện tại, public-test broker là `test.mosquitto.org:8883` v�
 | `web/` | **Dashboard code**. `index.html` là entry point 3D; `overview.html` là entry point 2D; `app.js`, `scene3d.js` và `overview.js` xử lý UI/read model. |
 | `firmware/wokwi_mqtt/` | Firmware Wokwi hiện tại, `diagram.json`, `wokwi.toml`, driver HC-SR04 và PlatformIO config. |
 | `firmware/wokwi_serial/` | Firmware và cấu hình cho mode Wokwi Serial thay thế. |
-| `firmware/connectivity/`, `firmware/http_probe/` | Probe kết nối/TLS; không phải firmware bãi xe chính. |
+| `firmware/http_probe/` | Probe HTTP/TLS riêng; không phải firmware bãi xe chính. |
 | `integrations/` | MQTT CA/flows và công cụ tích hợp tùy chọn, gồm Node-RED. |
 | `tests/` | Python, JavaScript, MQTT contract, wiring và firmware filter tests. |
 | `tools/` | Launcher/helper, observer và tiện ích project. |
@@ -79,11 +79,11 @@ Dashboard không có frontend server/build riêng. FastAPI trả `web/index.html
 
 Sau khi build thành công, mở `firmware/wokwi_mqtt/` trong VS Code, chọn **F1 → Wokwi: Start Simulator** rồi chờ Serial báo MQTT connected, command subscription và telemetry. Launcher mở đúng thư mục nhưng không tự bấm Start Simulator. Không chạy Python simulator cùng `ESP32-SIM-01`.
 
-Cloud firmware là PlatformIO environment `esp32dev`; public-test là `esp32dev-public-test`. Public-test không cần MQTT username/password. Cloud cần cấu hình EMQX riêng và credential runtime; không lưu mật khẩu vào source hoặc repository. Xem [DEMO_GUIDE.md](DEMO_GUIDE.md) cho các bước đổi distance và demo command.
+Firmware chỉ có PlatformIO environment `esp32dev-public-test`; MQTT public-test không cần username/password. Xem [DEMO_GUIDE.md](DEMO_GUIDE.md) cho các bước đổi distance và demo command.
 
 ## Kết quả kiểm thử
 
-Kết quả kiểm tra gần nhất: **Python 129 passed**, **JavaScript 16 passed**, và PlatformIO `esp32dev-public-test` build **PASS**. Build kiểm tra source nhưng không chứng minh Wokwi simulator đang chạy. Các test và build không thay thế nghiệm thu live E2E.
+Kết quả sau khi gom về một profile: **Python 118 passed**, **JavaScript 16 passed**. PlatformIO `esp32dev-public-test` build **PASS** với platform `espressif32@6.12.0`, board ESP32 Dev Module và Arduino framework. Wokwi binary/ELF được tạo tại `.pio/build/esp32dev-public-test/`; phiên Wokwi chưa được khởi chạy trong bước xác minh này. Bằng chứng E2E bên dưới có trước lần gom profile, nên không đại diện cho live run của binary vừa build.
 
 Evidence chọn lọc:
 

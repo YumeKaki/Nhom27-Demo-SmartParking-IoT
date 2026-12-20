@@ -89,7 +89,7 @@ if __name__ == "__main__":
         sock.close()
         url = f"http://127.0.0.1:{port}"
         env = dict(os.environ, PARKING_MODE='legacy_bus', PARKING_DB=str(Path(tmp)/"ui.db"), PARKING_PORT=str(port),
-                   MQTT_HOST="", PARKING_DEMO_TOKEN="")
+                   PARKING_DEMO_TOKEN="")
         server = subprocess.Popen([sys.executable, "app.py"], env=env,
                                   cwd=Path(__file__).resolve().parents[1])
         try:

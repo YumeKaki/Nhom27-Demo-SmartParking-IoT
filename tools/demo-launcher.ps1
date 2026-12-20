@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][ValidateSet('Start','Stop','Check')][string]$Action
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$ownerFile = Join-Path $root 'data/cloud/demo-owner.json'
+$ownerFile = Join-Path $root 'data/public-test/demo-owner.json'
 $defaultHttpPort = 8000
 $httpPort = if ($env:PARKING_HTTP_PORT) { [int]$env:PARKING_HTTP_PORT } else { $defaultHttpPort }
 $url = "http://127.0.0.1:$httpPort"
@@ -102,18 +102,16 @@ function Open-Demo($code, $wokwi, $profile) {
     }
     Start-Process $code -ArgumentList @('--new-window', ('"{0}"' -f $wokwi))
     Start-Process $url
-    if ($profile -eq 'public-test') { Write-Host 'Trong VS Code: F1 > Wokwi: Start Simulator. Tai Serial, nhap public-test (chi dung du lieu demo).' }
-    else { Write-Host 'Trong VS Code: F1 > Wokwi: Start Simulator. Nhap mat khau MQTT tai Wokwi Terminal.' }
+    Write-Host 'Trong VS Code: F1 > Wokwi: Start Simulator. Firmware tu ket noi public-test (chi dung du lieu demo).'
 }
 
 function Start-Demo {
-    $profile = Read-Host 'MQTT profile (cloud/public-test)'
-    if ($profile -notin @('cloud','public-test')) { throw 'Profile phai la cloud hoac public-test.' }
+    $profile = 'public-test'
     $wokwi = Join-Path $root 'firmware/wokwi_mqtt'
     $running = Get-DemoProcess
     if ($script:ownerProcessUnavailable) { throw "Launcher-owned PID $($script:ownerRecord.pid) dang chay nhung khong the xac minh; tu choi tao backend trung." }
     if ($running) {
-        $runningProfile = if ($running.DemoProfile) { $running.DemoProfile } else { 'cloud' }
+        $runningProfile = if ($running.DemoProfile) { $running.DemoProfile } else { 'public-test' }
         if ($runningProfile -ne $profile) { throw "Backend launcher dang chay profile $runningProfile; dung phien do truoc khi chuyen sang $profile." }
         if ($running.DemoPort) {
             if ($env:PARKING_HTTP_PORT -and [int]$env:PARKING_HTTP_PORT -ne [int]$running.DemoPort) { throw 'Backend launcher da chay tren port khac PARKING_HTTP_PORT.' }
@@ -130,7 +128,7 @@ function Start-Demo {
     # Probe without keeping the port open; Uvicorn binds after launch.
     Set-DemoPort (Select-DemoPort)
 
-    $ca = Join-Path $root $(if ($profile -eq 'cloud') { 'integrations/emqxsl-ca.crt' } else { 'integrations/mosquitto.org.crt' })
+    $ca = Join-Path $root 'integrations/mosquitto.org.crt'
     $config = Get-Content -LiteralPath (Join-Path $wokwi 'wokwi.toml') -Raw
     foreach ($key in @('firmware','elf')) {
         $entry = [regex]::Match($config, ('(?m)^\s*{0}\s*=\s*["'']([^"'']+)["'']' -f $key))
@@ -153,21 +151,14 @@ function Start-Demo {
     $backend = $null
     try {
         New-Item -ItemType Directory -Force (Split-Path -Parent $ownerFile) | Out-Null
-        if ($profile -eq 'cloud') {
-            . (Join-Path $root 'integrations/cloud-demo.ps1')
-            if ([string]::IsNullOrWhiteSpace($env:PARKING_CLOUD_PASSWORD)) { throw 'Mat khau MQTT khong duoc rong.' }
-        } else {
-            Remove-Item Env:PARKING_CLOUD_PASSWORD,Env:PARKING_CLOUD_USER,Env:MQTT_USER,Env:MQTT_PASSWORD -ErrorAction SilentlyContinue
-            $env:PARKING_MQTT_PROFILE = 'public-test'
-            $env:PARKING_MODE = 'mqtt_device'
-            $env:PARKING_MQTT_NAMESPACE = 'smartparking/public-test/spiot3d-7e39c1/v2'
-            $env:PARKING_CLOUD_CA = $ca
-            $env:MQTT_HISTORY_DB = Join-Path $root 'data/public-test/server.sqlite3'
-            $env:DEVICE_DB = Join-Path $root 'data/public-test/device.sqlite3'
-        }
+        Remove-Item Env:MQTT_USER,Env:MQTT_PASSWORD -ErrorAction SilentlyContinue
+        $env:PARKING_MQTT_PROFILE = 'public-test'
+        $env:PARKING_MODE = 'mqtt_device'
+        $env:PARKING_MQTT_NAMESPACE = 'smartparking/public-test/spiot3d-7e39c1/v2'
+        $env:MQTT_HISTORY_DB = Join-Path $root 'data/public-test/server.sqlite3'
+        $env:DEVICE_DB = Join-Path $root 'data/public-test/device.sqlite3'
         $env:PARKING_HTTP_PORT = [string]$httpPort
         $backend = Start-Process -PassThru -WindowStyle Hidden -WorkingDirectory $root -FilePath $python -ArgumentList 'app.py'
-        Remove-Item Env:PARKING_CLOUD_PASSWORD -ErrorAction SilentlyContinue
         [pscustomobject]@{ pid = $backend.Id; started = $backend.StartTime.ToUniversalTime().Ticks.ToString(); profile = $profile; port = $httpPort } |
             ConvertTo-Json -Compress | Set-Content -LiteralPath $ownerFile -Encoding ASCII
 
@@ -190,7 +181,7 @@ function Start-Demo {
         Remove-Item -LiteralPath $ownerFile -ErrorAction SilentlyContinue
         throw
     } finally {
-        Remove-Item Env:PARKING_CLOUD_PASSWORD,Env:PARKING_MQTT_PROFILE,Env:PARKING_MQTT_NAMESPACE,Env:PARKING_CLOUD_HOST,Env:PARKING_CLOUD_PORT,Env:PARKING_CLOUD_DEVICE,Env:PARKING_CLOUD_CA,Env:PARKING_CLOUD_USER,Env:MQTT_USER,Env:MQTT_PASSWORD,Env:PARKING_HTTP_PORT -ErrorAction SilentlyContinue
+        Remove-Item Env:PARKING_MQTT_PROFILE,Env:PARKING_MQTT_NAMESPACE,Env:MQTT_USER,Env:MQTT_PASSWORD,Env:PARKING_HTTP_PORT -ErrorAction SilentlyContinue
     }
 }
 

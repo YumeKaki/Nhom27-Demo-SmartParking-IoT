@@ -10,11 +10,11 @@ From the repository root:
 python -m platformio run -d firmware/wokwi_mqtt -e esp32dev-public-test
 ```
 
-The `esp32dev-public-test` environment selects the public-test profile at compile time. `wokwi.toml` references its `.bin` and `.elf` under `.pio/build/`; build artifacts are generated locally and are not committed. The `esp32dev` environment is the Cloud profile.
+The `esp32dev-public-test` environment selects the public-test profile at compile time. `wokwi.toml` references its `.bin` and `.elf` under `.pio/build/`; build artifacts are generated locally and are not committed. The current public-test source builds successfully with PlatformIO platform `espressif32@6.12.0`, Arduino framework and ESP32 Dev Module.
 
 ## Runtime
 
-Public-test connects to `test.mosquitto.org:8883` using `mosquitto_test_ca.h`, with certificate verification and no username/password. Cloud uses `deployment_ca.h`; credentials are requested by firmware at runtime. Do not use `setInsecure()` or put broker credentials in source.
+Public-test connects to `test.mosquitto.org:8883` using `mosquitto_test_ca.h`, with certificate verification and no username/password. Do not use `setInsecure()` or put broker credentials in source.
 
 The sensor driver samples asynchronously with a bounded echo timeout, applies per-input presence hysteresis, and reports invalid readings as faults. MQTT uses the V2 contract, TLS, QoS 1, session/run/sequence IDs, heartbeat, command ACK/report correlation and retained status/telemetry as defined by `MQTT_CONTRACT.md`. Do not run another simulator with the same device ID while this firmware is active.
 

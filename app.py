@@ -54,13 +54,6 @@ async def lifecycle(_app):
         start(service.client)
     elif mode == "wokwi_serial":
         service.start()
-    elif os.getenv("MQTT_HOST"):
-        try:
-            from iot_core.mqtt_bridge import MQTTBridge
-            bridge = MQTTBridge(service, asyncio.get_running_loop())
-            bridge.start()
-        except Exception as exc:
-            print("[MQTT optional bridge disabled]", str(exc))
     try:
         yield
     finally:

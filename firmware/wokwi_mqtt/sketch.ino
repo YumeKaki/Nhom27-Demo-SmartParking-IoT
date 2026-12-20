@@ -9,7 +9,6 @@
 #include <time.h>
 #include "DisplayController.h"
 #include "UltrasonicSensors.h"
-#include "deployment_ca.h"
 #include "mosquitto_test_ca.h"
 
 constexpr char DEVICE_ID[] = "ESP32-SIM-01";
@@ -38,11 +37,7 @@ JsonDocument stateDoc;
 JsonDocument resultDoc;
 JsonDocument receiptsDoc;
 
-char host[254] = "p0c4518f.ala.asia-southeast1.emqxsl.com";
-char mqttUser[129] = "smartparking";
-char mqttPassword[257];
-bool publicTestProfile = false;
-const char *topicRoot = "smartparking/v2";
+const char *topicRoot = "smartparking/public-test/spiot3d-7e39c1/v2";
 char commandTopic[96];
 char ackTopic[96];
 char reportTopic[96];
@@ -92,25 +87,6 @@ bool validUuid(const String &v) {
   return true;
 }
 
-bool readLine(char *dst,size_t cap) {
-  if(cap<2)return false;
-  size_t n=0;
-  bool overflow=false;
-  for(;;){
-    while(!Serial.available()){
-      updateLocalHardware();
-      delay(1);
-    }
-    int c=Serial.read();
-    if(c=='\r'||c=='\n'){
-      if(c=='\r'&&Serial.peek()=='\n')Serial.read();
-      dst[n]='\0';
-      return n>0&&!overflow;
-    }
-    if(n+1<cap)dst[n++]=(char)c;
-    else overflow=true;
-  }
-}
 
 String isoTime() {
   time_t t=time(nullptr);
@@ -545,37 +521,14 @@ void setup() {
   initializeState(0);
   bootId=makeUuid();
 
-  char profile[24];
-#ifdef PARKING_DEFAULT_PUBLIC_TEST
-  strlcpy(profile,"public-test",sizeof(profile));
-  publicTestProfile=true;
-  Serial.println("Public test broker selected; use demo data only. Anyone may observe or publish on public topics.");
-#else
-  Serial.println("MQTT profile [cloud/public-test]:");
-  if(!readLine(profile,sizeof(profile))){Serial.println("Invalid profile");for(;;)delay(1000);}
-  publicTestProfile=strcmp(profile,"public-test")==0;
-  if(!publicTestProfile&&strcmp(profile,"cloud")!=0){Serial.println("Unknown profile");for(;;)delay(1000);}
-#endif
-  if(publicTestProfile){
-    strlcpy(host,"test.mosquitto.org",sizeof(host));
-    topicRoot="smartparking/public-test/spiot3d-7e39c1/v2";
-    mqttUser[0]='\0';
-#ifndef PARKING_DEFAULT_PUBLIC_TEST
-    Serial.println("Public test broker selected; use demo data only. Anyone may observe or publish on public topics.");
-#endif
-  }else{
-    Serial.println("Enter MQTT password as one line (username is smartparking; password is not stored):");
-    if(!readLine(mqttPassword,sizeof(mqttPassword))){Serial.println("MQTT password input missing or too long; contents were not displayed.");for(;;)delay(1000);}
-    Serial.println("MQTT password received; contents hidden.");
-  }
-  mqttUser[sizeof(mqttUser)-1]='\0';
+  Serial.println("Public-test MQTT selected; demo data only. Public broker messages are observable.");
   Serial.println("Connecting WiFi Wokwi-GUEST...");
   WiFi.begin("Wokwi-GUEST","",6);
   while(WiFi.status()!=WL_CONNECTED){updateLocalHardware();delay(1);}
   Serial.println("WIFI connected");
   configTime(0,0,"pool.ntp.org","time.google.com");
-  tls.setCACert(publicTestProfile?mosquittoTestCA:deploymentCA);
-  mqtt.begin(host,8883,mqttTransport);mqtt.onMessageAdvanced(onMqttMessage);
+  tls.setCACert(mosquittoTestCA);
+  mqtt.begin("test.mosquitto.org",8883,mqttTransport);mqtt.onMessageAdvanced(onMqttMessage);
   mqtt.setTimeout(2000);mqtt.setKeepAlive(8);
   snprintf(commandTopic,sizeof(commandTopic),"%s/%s/command",topicRoot,DEVICE_ID);
   snprintf(ackTopic,sizeof(ackTopic),"%s/%s/ack",topicRoot,DEVICE_ID);
@@ -610,7 +563,7 @@ void loop() {
     char willPayload[192];
     snprintf(willPayload,sizeof(willPayload),"{\"online\":false,\"session\":\"%s\"}",sessionId.c_str());
     mqtt.setWill(statusTopic,willPayload,true,1);
-    bool connected=publicTestProfile?mqtt.connect(clientId):mqtt.connect(clientId,mqttUser,mqttPassword);
+    bool connected=mqtt.connect(clientId);
     if(!connected){
       Serial.printf("MQTT connect failed error=%d\n",(int)mqtt.lastError());return;
     }
